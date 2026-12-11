@@ -150,6 +150,7 @@ public final class KaizerCorePlugin extends JavaPlugin implements Listener {
             }
         }
         Migrate.fromOldPlugins(this);
+        ExtensionInstaller.start(this);
         Migrate.minimapSettings(this);
         saveDefaultConfig();
         fovKey = KaizerCorePlugin.key("fov");

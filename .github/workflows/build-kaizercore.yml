@@ -1,0 +1,45 @@
+name: Build KaizerCore
+
+on:
+  push:
+    branches:
+      - main
+      - feature/auto-install-kaizerextension
+    paths:
+      - "plugins/KaizerCore/**"
+      - ".github/workflows/build-kaizercore.yml"
+  pull_request:
+    paths:
+      - "plugins/KaizerCore/**"
+      - ".github/workflows/build-kaizercore.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile KaizerCore
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: plugins/KaizerCore/pom.xml
+
+      - name: Build JAR
+        run: mvn --batch-mode --no-transfer-progress -f plugins/KaizerCore/pom.xml clean package
+
+      - name: Upload KaizerCore artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KaizerCore-1.1.0
+          path: plugins/KaizerCore/target/KaizerCore-1.1.0.jar
+          if-no-files-found: error
+          retention-days: 30
